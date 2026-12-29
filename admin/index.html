@@ -234,7 +234,7 @@ function gateCard(d){
   pickerWrap.append(pickerBtn, pickerMenu);
   return h("article",{class:"card gate","data-id":d.id,"data-q":((d.villa_name||"")+" "+label(d.owner_id)+" "+(d.mqtt_topic_prefix||"")).toLowerCase()},
     h("div",{class:"gh"},nm,h("span",{class:"pill p-"+s,"data-pill":d.id},s==="UNKNOWN"?"—":s)),h("code",{},d.mqtt_topic_prefix||""),
-    h("div",{class:"sh"},"OWNER"),own,pickerWrap
+    h("div",{class:"sh"},"OWNER"),own,pickerWrap,
     h("div",{class:"sh"},"CONTROL THIS GATE NOW"),h("div",{class:"g3a"},bs),
     h("div",{class:"sh"},"WHICH BUTTONS THE CUSTOMER CAN USE"),h("div",{class:"g3a"},flag("open_enabled","Open allowed",true),flag("close_enabled","Close allowed",true),flag("stop_enabled","Stop allowed",true)),
     h("div",{class:"sh"},"PHYSICAL WALL BUTTONS"),h("div",{class:"g3a"},flag("physical_buttons_enabled","Customer can switch them (paid add-on)",false)),h("div",{class:"g3a",style:"margin-top:8px"},pb),
