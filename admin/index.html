@@ -79,6 +79,11 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}.sel{height:44
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#262320;border:1px solid var(--ln);padding:12px 18px;border-radius:12px;font-size:.9rem;transition:.25s;z-index:60;max-width:92vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}.toast.ok{border-color:var(--grn)}.toast.err{border-color:var(--red);color:#ff8f88}
 header.top nav button.on{color:var(--gold);background:var(--s2)}
 .tl button{min-width:0;overflow-wrap:anywhere}.tl button b{display:block;overflow-wrap:anywhere}.th>b{overflow-wrap:anywhere}.cform textarea,.th textarea{color:var(--tx)}
+   .hidden{display:none}
+.gate-access-picker{position:relative;margin-top:8px}
+.picker-menu{margin-top:6px;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#0d0e12;max-height:220px;overflow:auto}
+.picker-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer}
+.picker-item:hover{background:rgba(255,255,255,.06)}
 .num{width:96px;height:44px;border-radius:12px;border:1px solid var(--ln);background:#0f0f0f;padding:0 10px;text-align:center;color:var(--tx);font:600 1rem var(--en)}</style>
 </head>
 <body>
@@ -138,6 +143,7 @@ function renderOverview(){const pend=orders.filter(o=>o.status==="pending"),un=d
   if(pend.length)line(pend.length+" order(s) waiting for scheduling","orders");if(needsReply().length)line(needsReply().length+" customer message(s) need a reply","messages");if(un.length)line(un.length+" gate(s) have no owner assigned","gates");
   if(!a.children.length)a.appendChild(h("p",{class:"mut"},"All caught up."))}
 /* ---------- gates ---------- */
+   loadDeviceMembers().then(renderGates);
 async function cmd(d,c,btns){if(busyDev[d.id])return;busyDev[d.id]=1;btns.forEach(b=>b.disabled=true);
   try{const {data:{session}}=await sb.auth.getSession();if(!session){location.replace("../login/");return}
     const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);
@@ -151,6 +157,18 @@ async function syncTravel(d,tag){const {data:{session}}=await sb.auth.getSession
   try{const r=await fetch(FN,{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({device_id:d.id,command:"SET_TRAVEL_MS"})});
     if(r.ok){tag.className="ok";tag.textContent="Saved ✓ and sent to the gate"}else{let t="";try{t=await r.text()}catch(e){}tag.className="bad";tag.textContent="Saved, but the gate wasn't updated (HTTP "+r.status+") "+t.slice(0,120)}
   }catch(e){tag.className="bad";tag.textContent="Saved, but the gate service couldn't be reached."}}
+   const deviceMembersById = new Map();
+
+async function loadDeviceMembers() {
+  const { data, error } = await sb.from("device_members").select("device_id, user_id");
+  if (error) return;
+  deviceMembersById.clear();
+  for (const row of data || []) {
+    const arr = deviceMembersById.get(row.device_id) || [];
+    arr.push(row.user_id);
+    deviceMembersById.set(row.device_id, arr);
+  }
+}
 function gateCard(d){
   const tag=h("span",{class:"mut"}),s=norm(d.last_state),sec=Math.round((d.travel_ms||29000)/1000);
   const nm=h("input",{class:"name",value:d.villa_name||"","aria-label":"Villa name"});
@@ -164,14 +182,61 @@ function gateCard(d){
   const rg=h("input",{type:"range",min:5,max:180,step:1,value:sec,"aria-label":"Max travel time in seconds"}),num=h("input",{type:"number",class:"num",min:5,max:180,step:1,value:sec,"aria-label":"Travel (s)"});
   const saveTravel=async v=>{v=clamp(v);num.value=v;rg.value=v;const ms=v*1000;if(await upd("devices",d.id,{travel_ms:ms},tag)){d.travel_ms=ms;await syncTravel(d,tag)}};
   rg.addEventListener("input",()=>{num.value=rg.value});rg.addEventListener("change",()=>saveTravel(rg.value));num.addEventListener("change",()=>saveTravel(num.value));
+   const memberIds = new Set(deviceMembersById.get(d.id) || []);
+  const pickerWrap = h("div", { class: "gate-access-picker" });
+  const pickerMenu = h("div", { class: "picker-menu hidden" });
+  const pickerBtn = h(
+    "button",
+    {
+      type: "button",
+      class: "btn",
+      onclick: () => pickerMenu.classList.toggle("hidden"),
+    },
+    memberIds.size ? `${memberIds.size} account(s) assigned` : "Choose accounts for this gate..."
+  );
+
+(profiles || []).forEach((p) => {
+    const cb = h("input", {
+      type: "checkbox",
+      checked: memberIds.has(p.id),
+      onchange: async () => {
+        const { error } = cb.checked
+          ? await sb
+              .from("device_members")
+              .upsert(
+                { device_id: d.id, user_id: p.id, role: "member" },
+                { onConflict: "device_id,user_id" }
+              )
+          : await sb
+              .from("device_members")
+              .delete()
+              .eq("device_id", d.id)
+              .eq("user_id", p.id);
+
+        if (error) {
+          cb.checked = !cb.checked;
+          return toast(error.message, "err");
+        }
+
+        if (cb.checked) memberIds.add(p.id);
+        else memberIds.delete(p.id);
+        deviceMembersById.set(d.id, [...memberIds]);
+        pickerBtn.textContent = memberIds.size
+          ? `${memberIds.size} account(s) assigned`
+          : "Choose accounts for this gate...";
+    pickerMenu.appendChild(h("label", { class: "picker-item" }, cb, ` ${p.email}`));
+  });
+
+  pickerWrap.append(pickerBtn, pickerMenu);
   return h("article",{class:"card gate","data-id":d.id,"data-q":((d.villa_name||"")+" "+label(d.owner_id)+" "+(d.mqtt_topic_prefix||"")).toLowerCase()},
     h("div",{class:"gh"},nm,h("span",{class:"pill p-"+s,"data-pill":d.id},s==="UNKNOWN"?"—":s)),h("code",{},d.mqtt_topic_prefix||""),
-    h("div",{class:"sh"},"OWNER"),own,
+    h("div",{class:"sh"},"OWNER"),own,pickerWrap
     h("div",{class:"sh"},"CONTROL THIS GATE NOW"),h("div",{class:"g3a"},bs),
     h("div",{class:"sh"},"WHICH BUTTONS THE CUSTOMER CAN USE"),h("div",{class:"g3a"},flag("open_enabled","Open allowed",true),flag("close_enabled","Close allowed",true),flag("stop_enabled","Stop allowed",true)),
     h("div",{class:"sh"},"PHYSICAL WALL BUTTONS"),h("div",{class:"g3a"},flag("physical_buttons_enabled","Customer can switch them (paid add-on)",false)),h("div",{class:"g3a",style:"margin-top:8px"},pb),
     h("div",{class:"sh"},"TRAVEL (s) · max time for a full open or close (changes the customer's dial speed)"),h("div",{style:"display:flex;gap:12px;align-items:center"},rg,num,h("span",{class:"mut"},"s")),
     h("div",{style:"margin-top:10px;min-height:1.2em"},tag))}
+   
 function renderGates(){const q=$("gq").value.trim().toLowerCase(),box=$("gl");box.innerHTML="";
   const list=devices;if(!list.length){box.appendChild(h("p",{class:"mut"},"No gates yet. Use “+ Add gate”."));return}
   list.forEach(d=>{const c=gateCard(d);if(q&&!c.dataset.q.includes(q))c.hidden=true;box.appendChild(c)})}
