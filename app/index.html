@@ -168,7 +168,12 @@ async function refresh(){const d=cur();if(!d)return;
 async function initInner(){
   const session=await buildNav("dash");if(!session){location.replace("../login/");return}
   user=session.user;
-  const {data,error,status}=await sb.from("devices").select(COLS).eq("owner_id",user.id).order("villa_name");
+  const {data:memberships}=await sb.from("device_members").select("device_id").eq("user_id",session.user.id);
+const memberIds=(memberships||[]).map(m=>m.device_id);
+let q=sb.from("devices").select(COLS);
+q=memberIds.length?q.or(`owner_id.eq.${session.user.id},id.in.(${memberIds.join(",")})`):q.eq("owner_id",session.user.id);
+const {data,error,status}=await q;
+
   $("skel").hidden=true;
   if(error){banner(T("loadErr")+": "+errText(error,status)+((status===401||status===403)?" — "+T("hint"):""));return}
   devs=data||[];if(!devs.length){$("intro").hidden=false;return}
