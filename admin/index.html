@@ -215,17 +215,21 @@ function gateCard(d){
 
         if (error) {
           cb.checked = !cb.checked;
-          return toast(error.message, "err");
+          toast(error.message, "err");
+          return;
         }
 
         if (cb.checked) memberIds.add(p.id);
         else memberIds.delete(p.id);
+
         deviceMembersById.set(d.id, [...memberIds]);
         pickerBtn.textContent = memberIds.size
           ? `${memberIds.size} account(s) assigned`
           : "Choose accounts for this gate...";
+      },
+    });
     pickerMenu.appendChild(h("label", { class: "picker-item" }, cb, ` ${p.email}`));
-         });
+  });
    
   pickerWrap.append(pickerBtn, pickerMenu);
   return h("article",{class:"card gate","data-id":d.id,"data-q":((d.villa_name||"")+" "+label(d.owner_id)+" "+(d.mqtt_topic_prefix||"")).toLowerCase()},
