@@ -78,12 +78,12 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}.sel{height:44
 .th{display:flex;flex-direction:column;padding:14px;max-height:520px}.th .msgs{flex:1;height:auto;min-height:220px}@media(max-width:760px){.inbox{grid-template-columns:1fr}.tl{border-inline-end:0;border-bottom:1px solid var(--ln);max-height:200px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#262320;border:1px solid var(--ln);padding:12px 18px;border-radius:12px;font-size:.9rem;transition:.25s;z-index:60;max-width:92vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}.toast.ok{border-color:var(--grn)}.toast.err{border-color:var(--red);color:#ff8f88}
 header.top nav button.on{color:var(--gold);background:var(--s2)}
+.ms{border:1px solid var(--ln);border-radius:12px;background:#141311}.ms>summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between}.ms>summary::-webkit-details-marker{display:none}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--s2);border:1px solid var(--ln);font-size:.8rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msb{border-top:1px solid var(--ln);padding:10px}.msb input[type=search]{width:100%;height:40px;border-radius:10px;border:1px solid var(--ln);background:#0f0f0f;padding:0 12px;margin-bottom:8px;color:var(--tx)}
+.msl{max-height:220px;overflow:auto;display:grid;gap:4px}.msl label{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;cursor:pointer;font-size:.88rem;overflow-wrap:anywhere}.msl label:hover{background:var(--s2)}.msl input{width:18px;height:18px;accent-color:var(--gold);flex:none}
+.seg2{display:flex;gap:8px}.seg2 button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--ln);background:#141311;color:var(--mu);font-weight:700;font-size:.85rem}.seg2 button.on{border-color:var(--gold);color:var(--gold);background:var(--s2)}
 .tl button{min-width:0;overflow-wrap:anywhere}.tl button b{display:block;overflow-wrap:anywhere}.th>b{overflow-wrap:anywhere}.cform textarea,.th textarea{color:var(--tx)}
-   .hidden{display:none}
-.gate-access-picker{position:relative;margin-top:8px}
-.picker-menu{margin-top:6px;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#0d0e12;max-height:220px;overflow:auto}
-.picker-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer}
-.picker-item:hover{background:rgba(255,255,255,.06)}
 .num{width:96px;height:44px;border-radius:12px;border:1px solid var(--ln);background:#0f0f0f;padding:0 10px;text-align:center;color:var(--tx);font:600 1rem var(--en)}</style>
 </head>
 <body>
@@ -95,11 +95,11 @@ header.top nav button.on{color:var(--gold);background:var(--s2)}
 <div id="main" hidden>
 <section id="t-overview"><h2>Overview</h2><div class="stats" id="stats"></div><h2 style="margin-top:24px">Needs attention</h2><div id="attn"></div></section>
 <section id="t-gates" hidden><h2>Gates <button class="btn gold sm" id="addBtn" type="button">+ Add gate</button></h2>
-<form id="addForm" class="card" style="margin-bottom:14px" hidden novalidate><div class="g3a"><label class="f">Villa name<input id="aName"></label><label class="f">MQTT topic prefix<input id="aPre" placeholder="alammadi/villa39" dir="ltr"></label><label class="f">Owner<select class="sel" id="aOwn"></select></label><label class="f">Max travel time (s)<input id="aSec" type="number" min="5" max="180" value="29"></label></div><div class="bar" style="margin:0"><button class="btn gold sm" type="submit">Create gate</button><span class="mut" id="aMsg"></span></div></form>
+<form id="addForm" class="card" style="margin-bottom:14px" hidden novalidate><div class="g3a"><label class="f">Villa name<input id="aName"></label><label class="f">MQTT topic prefix<input id="aPre" placeholder="alammadi/villa39" dir="ltr"></label><div class="f">Who can use it<div id="aOwn" style="margin-top:6px"></div></div><label class="f">Max travel time (s)<input id="aSec" type="number" min="5" max="180" value="29"></label></div><div class="bar" style="margin:0"><button class="btn gold sm" type="submit">Create gate</button><span class="mut" id="aMsg"></span></div></form>
 <div class="bar"><input id="gq" type="search" placeholder="Search gates or owners…"></div><div id="gl"></div></section>
 <section id="t-orders" hidden><h2>Installation orders <span class="mut" id="oc"></span></h2><div class="seg" id="of" style="margin:0 0 14px"></div><div id="ol"></div><p class="mut" id="on" hidden></p></section>
 <section id="t-messages" hidden><h2>Customer messages <button class="btn sm" id="rm" type="button">Refresh</button></h2><div class="card inbox" style="padding:0;overflow:hidden"><div class="tl" id="tl"></div><div class="th" id="th"></div></div><p class="mut" id="mn" hidden style="margin-top:8px"></p></section>
-<section id="t-customers" hidden><h2>Customers <span class="mut" id="pc"></span></h2><div class="bar"><input id="cq" type="search" placeholder="Search name, email, phone…"></div><div class="card tw" style="padding:6px"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Area / address</th><th>Map</th><th>Role</th><th>Joined</th></tr></thead><tbody id="tp"></tbody></table></div></section>
+<section id="t-customers" hidden><h2>Customers <span class="mut" id="pc"></span></h2><div class="bar"><input id="cq" type="search" placeholder="Search name, email, phone…"></div><div class="card tw" style="padding:6px"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Area / address</th><th>Map</th><th>Role</th><th>Joined</th><th>Gates</th></tr></thead><tbody id="tp"></tbody></table></div></section>
 <section id="t-events" hidden><h2>Recent gate events <button class="btn sm" id="re" type="button">Refresh</button></h2><div class="card tw" style="padding:6px"><table><thead><tr><th>Time</th><th>Gate</th><th>Event</th><th>Details</th></tr></thead><tbody id="te"></tbody></table><p class="mut" id="en" style="padding:12px" hidden></p></div></section>
 </div></main><div class="toast" id="toast" role="status"></div>
 <script type="module">
@@ -120,7 +120,7 @@ const FN=SUPABASE_URL+"/functions/v1/gate-command";
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==="class")e.className=v;else if(n.startsWith("on"))e.addEventListener(n.slice(2),v);else if(n==="checked"||n==="value")e[n]=v;else if(v!==false&&v!=null)e.setAttribute(n,v===true?"":v)}k.flat().forEach(c=>e.append(c instanceof Node?c:document.createTextNode(c==null?"":c)));return e};
 const fmt=t=>{const d=new Date(t);return isNaN(d)?"":d.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})};
 const TABS=["overview","gates","orders","messages","customers","events"],STAT=["pending","scheduled","installed","cancelled"];
-let devices=[],profiles=[],orders=[],msgs=[],events=[],tab="overview",ofilter="all",sel=null,draft="",busyDev={};
+let members={};let devices=[],profiles=[],orders=[],msgs=[],events=[],tab="overview",ofilter="all",sel=null,draft="",busyDev={};
 const pm=()=>Object.fromEntries(profiles.map(p=>[p.id,p]));
 const label=id=>{const p=pm()[id];return p?(p.full_name||"(no name)")+" — "+(p.email||""):String(id||"").slice(0,8)+"…"};
 function toast(t,k){const el=$("toast");el.textContent=t;el.className="toast show "+(k||"");clearTimeout(toast.t);toast.t=setTimeout(()=>el.className="toast",3500)}
@@ -135,7 +135,7 @@ function setTab(t){tab=TABS.includes(t)?t:"overview";TABS.forEach(x=>$("t-"+x).h
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)setTab(b.dataset.tab)});
 /* ---------- overview ---------- */
 const needsReply=()=>threads().filter(t=>t[1][t[1].length-1].sender_role==="customer");
-function renderOverview(){const pend=orders.filter(o=>o.status==="pending"),un=devices.filter(d=>!d.owner_id);
+function renderOverview(){const pend=orders.filter(o=>o.status==="pending"),un=devices.filter(d=>!(members[d.id]&&members[d.id].size));
   const stat=(n,l,t)=>h("div",{class:"card stat",onclick:()=>setTab(t)},h("b",{},n),h("span",{},l));
   $("stats").replaceChildren(stat(devices.length,"Gates","gates"),stat(profiles.filter(p=>p.role!=="admin").length,"Customers","customers"),stat(pend.length,"Pending orders","orders"),stat(needsReply().length,"Chats awaiting reply","messages"));
   const a=$("attn");a.innerHTML="";
@@ -143,7 +143,6 @@ function renderOverview(){const pend=orders.filter(o=>o.status==="pending"),un=d
   if(pend.length)line(pend.length+" order(s) waiting for scheduling","orders");if(needsReply().length)line(needsReply().length+" customer message(s) need a reply","messages");if(un.length)line(un.length+" gate(s) have no owner assigned","gates");
   if(!a.children.length)a.appendChild(h("p",{class:"mut"},"All caught up."))}
 /* ---------- gates ---------- */
-   loadDeviceMembers().then(renderGates);
 async function cmd(d,c,btns){if(busyDev[d.id])return;busyDev[d.id]=1;btns.forEach(b=>b.disabled=true);
   try{const {data:{session}}=await sb.auth.getSession();if(!session){location.replace("../login/");return}
     const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);
@@ -157,103 +156,60 @@ async function syncTravel(d,tag){const {data:{session}}=await sb.auth.getSession
   try{const r=await fetch(FN,{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({device_id:d.id,command:"SET_TRAVEL_MS"})});
     if(r.ok){tag.className="ok";tag.textContent="Saved ✓ and sent to the gate"}else{let t="";try{t=await r.text()}catch(e){}tag.className="bad";tag.textContent="Saved, but the gate wasn't updated (HTTP "+r.status+") "+t.slice(0,120)}
   }catch(e){tag.className="bad";tag.textContent="Saved, but the gate service couldn't be reached."}}
-   const deviceMembersById = new Map();
-
-async function loadDeviceMembers() {
-  const { data, error } = await sb.from("device_members").select("device_id, user_id");
-  if (error) return;
-  deviceMembersById.clear();
-  for (const row of data || []) {
-    const arr = deviceMembersById.get(row.device_id) || [];
-    arr.push(row.user_id);
-    deviceMembersById.set(row.device_id, arr);
-  }
-}
+/* multi-select dropdown: choose which accounts can use a gate */
+const people=()=>profiles.filter(p=>p.role!=="admin");
+function multiSelect(set,onToggle){
+  const sum=h("summary",{}),list=h("div",{class:"msl"}),q=h("input",{type:"search",placeholder:"Search accounts…","aria-label":"Search accounts"});
+  const root=h("details",{class:"ms"},sum,h("div",{class:"msb"},q,list));
+  const paint=()=>{const names=[...set].map(id=>{const p=pm()[id]||{};return p.full_name||p.email||String(id).slice(0,8)});
+    sum.replaceChildren(h("span",{style:"display:flex;flex-wrap:wrap;gap:6px"},names.length?[...names.slice(0,4).map(n=>h("span",{class:"chip"},n)),names.length>4?h("span",{class:"chip"},"+"+(names.length-4)):null]:h("span",{class:"mut"},"No one yet — pick accounts")),h("b",{class:"mut"},set.size+" ▾"))};
+  const rows=people().map(p=>{const cb=h("input",{type:"checkbox",checked:set.has(p.id)});
+    cb.addEventListener("change",async()=>{cb.disabled=true;const want=cb.checked,ok=await onToggle(p.id,want);cb.disabled=false;if(ok){want?set.add(p.id):set.delete(p.id)}else cb.checked=!want;paint()});
+    return h("label",{"data-q":((p.full_name||"")+" "+(p.email||"")).toLowerCase()},cb,h("span",{},(p.full_name||"(no name)")+" — "+(p.email||"")))});
+  list.append(...rows);if(!rows.length)list.append(h("p",{class:"mut"},"No customer accounts yet."));
+  q.addEventListener("input",()=>{const v=q.value.trim().toLowerCase();rows.forEach(r=>r.hidden=!!v&&!r.dataset.q.includes(v))});
+  paint();return root}
 function gateCard(d){
   const tag=h("span",{class:"mut"}),s=norm(d.last_state),sec=Math.round((d.travel_ms||29000)/1000);
   const nm=h("input",{class:"name",value:d.villa_name||"","aria-label":"Villa name"});
   nm.addEventListener("change",async()=>{const v=nm.value.trim();if(!v){nm.value=d.villa_name||"";return}if(await upd("devices",d.id,{villa_name:v},tag))d.villa_name=v});
-  const own=h("select",{class:"sel","aria-label":"Owner"},h("option",{value:""},"— Unassigned —"),profiles.map(p=>h("option",{value:p.id},(p.full_name||"(no name)")+" — "+(p.email||p.id))));own.value=d.owner_id||"";
-  own.addEventListener("change",async()=>{if(await upd("devices",d.id,{owner_id:own.value||null},tag))d.owner_id=own.value||null;else own.value=d.owner_id||""});
+  const mset=members[d.id]||(members[d.id]=new Set());
+  const msel=multiSelect(mset,async(uid,on)=>{const r=on?await sb.from("device_members").insert({device_id:d.id,user_id:uid}):await sb.from("device_members").delete().eq("device_id",d.id).eq("user_id",uid);
+    if(r.error){tag.className="bad";tag.textContent=errText(r.error,r.status)+(/device_members|relation/i.test(r.error.message||"")?" — run the SQL migration first.":"");return false}
+    tag.className="ok";tag.textContent="Saved ✓";setTimeout(()=>{if(tag.textContent==="Saved ✓")tag.textContent=""},2500);return true});
   const bs=[["CLOSE","r"],["OPEN","g"],["STOP","y"]].map(([c,k])=>h("button",{class:"ob "+k,type:"button"},c)),pb=[["PHYS_ENABLE","Wall buttons ON"],["PHYS_DISABLE","Wall buttons OFF"]].map(([c,t])=>h("button",{class:"ob n",type:"button"},t));
   const all=[...bs,...pb];bs.forEach((b,i)=>b.addEventListener("click",()=>cmd(d,["CLOSE","OPEN","STOP"][i],all)));pb.forEach((b,i)=>b.addEventListener("click",()=>cmd(d,["PHYS_ENABLE","PHYS_DISABLE"][i],all)));
   const flag=(col,text,def)=>{const cb=h("input",{type:"checkbox",checked:def?d[col]!==false:!!d[col]});cb.addEventListener("change",async()=>{if(await upd("devices",d.id,{[col]:cb.checked},tag))d[col]=cb.checked;else cb.checked=!cb.checked});return h("label",{class:"tgl"},h("span",{},text),cb,h("span",{class:"sw2"}))};
+  const iconSeg=h("div",{class:"seg2"},[["split","Split gate (two leaves)"],["full","Full gate (one leaf)"]].map(([v,t])=>{const b=h("button",{type:"button",class:(d.gate_icon||"split")===v?"on":""},t);
+    b.addEventListener("click",async()=>{if((d.gate_icon||"split")===v)return;if(await upd("devices",d.id,{gate_icon:v},tag)){d.gate_icon=v;iconSeg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))}});return b}));
   const clamp=v=>Math.min(180,Math.max(5,Math.round(+v||29)));
   const rg=h("input",{type:"range",min:5,max:180,step:1,value:sec,"aria-label":"Max travel time in seconds"}),num=h("input",{type:"number",class:"num",min:5,max:180,step:1,value:sec,"aria-label":"Travel (s)"});
   const saveTravel=async v=>{v=clamp(v);num.value=v;rg.value=v;const ms=v*1000;if(await upd("devices",d.id,{travel_ms:ms},tag)){d.travel_ms=ms;await syncTravel(d,tag)}};
   rg.addEventListener("input",()=>{num.value=rg.value});rg.addEventListener("change",()=>saveTravel(rg.value));num.addEventListener("change",()=>saveTravel(num.value));
-   const memberIds = new Set(deviceMembersById.get(d.id) || []);
-  const pickerWrap = h("div", { class: "gate-access-picker" });
-  const pickerMenu = h("div", { class: "picker-menu hidden" });
-  const pickerBtn = h(
-    "button",
-    {
-      type: "button",
-      class: "btn",
-      onclick: () => pickerMenu.classList.toggle("hidden"),
-    },
-    memberIds.size ? `${memberIds.size} account(s) assigned` : "Choose accounts for this gate..."
-  );
-
-(profiles || []).forEach((p) => {
-    const cb = h("input", {
-      type: "checkbox",
-      checked: memberIds.has(p.id),
-      onchange: async () => {
-        const { error } = cb.checked
-          ? await sb
-              .from("device_members")
-              .upsert(
-                { device_id: d.id, user_id: p.id, role: "member" },
-                { onConflict: "device_id,user_id" }
-              )
-          : await sb
-              .from("device_members")
-              .delete()
-              .eq("device_id", d.id)
-              .eq("user_id", p.id);
-
-        if (error) {
-          cb.checked = !cb.checked;
-          toast(error.message, "err");
-          return;
-        }
-
-        if (cb.checked) memberIds.add(p.id);
-        else memberIds.delete(p.id);
-
-        deviceMembersById.set(d.id, [...memberIds]);
-        pickerBtn.textContent = memberIds.size
-          ? `${memberIds.size} account(s) assigned`
-          : "Choose accounts for this gate...";
-      },
-    });
-    pickerMenu.appendChild(h("label", { class: "picker-item" }, cb, ` ${p.email}`));
-  });
-   
-  pickerWrap.append(pickerBtn, pickerMenu);
-  return h("article",{class:"card gate","data-id":d.id,"data-q":((d.villa_name||"")+" "+label(d.owner_id)+" "+(d.mqtt_topic_prefix||"")).toLowerCase()},
+  return h("article",{class:"card gate","data-id":d.id,"data-q":((d.villa_name||"")+" "+[...(members[d.id]||[])].map(label).join(" ")+" "+(d.mqtt_topic_prefix||"")).toLowerCase()},
     h("div",{class:"gh"},nm,h("span",{class:"pill p-"+s,"data-pill":d.id},s==="UNKNOWN"?"—":s)),h("code",{},d.mqtt_topic_prefix||""),
-    h("div",{class:"sh"},"OWNER"),own,pickerWrap,
+    h("div",{class:"sh"},"WHO CAN USE THIS GATE (pick one or more accounts)"),msel,
     h("div",{class:"sh"},"CONTROL THIS GATE NOW"),h("div",{class:"g3a"},bs),
     h("div",{class:"sh"},"WHICH BUTTONS THE CUSTOMER CAN USE"),h("div",{class:"g3a"},flag("open_enabled","Open allowed",true),flag("close_enabled","Close allowed",true),flag("stop_enabled","Stop allowed",true)),
     h("div",{class:"sh"},"PHYSICAL WALL BUTTONS"),h("div",{class:"g3a"},flag("physical_buttons_enabled","Customer can switch them (paid add-on)",false)),h("div",{class:"g3a",style:"margin-top:8px"},pb),
     h("div",{class:"sh"},"TRAVEL (s) · max time for a full open or close (changes the customer's dial speed)"),h("div",{style:"display:flex;gap:12px;align-items:center"},rg,num,h("span",{class:"mut"},"s")),
+    h("div",{class:"sh"},"DIAL ICON (the gate drawing the customer sees)"),iconSeg,
     h("div",{style:"margin-top:10px;min-height:1.2em"},tag))}
-   
 function renderGates(){const q=$("gq").value.trim().toLowerCase(),box=$("gl");box.innerHTML="";
   const list=devices;if(!list.length){box.appendChild(h("p",{class:"mut"},"No gates yet. Use “+ Add gate”."));return}
   list.forEach(d=>{const c=gateCard(d);if(q&&!c.dataset.q.includes(q))c.hidden=true;box.appendChild(c)})}
 $("gq").addEventListener("input",()=>{const q=$("gq").value.trim().toLowerCase();document.querySelectorAll("#gl .gate").forEach(c=>c.hidden=!!q&&!c.dataset.q.includes(q))});
 async function refreshStates(){const {data}=await sb.from("devices").select("id, last_state");(data||[]).forEach(r=>{const d=devices.find(x=>x.id===r.id);if(!d)return;d.last_state=r.last_state;const el=document.querySelector('[data-pill="'+r.id+'"]');if(el){const s=norm(r.last_state);el.className="pill p-"+s;el.textContent=s==="UNKNOWN"?"—":s}})}
-function fillOwners(sel2,v){sel2.innerHTML="";sel2.append(h("option",{value:""},"— Unassigned —"),...profiles.map(p=>h("option",{value:p.id},(p.full_name||"(no name)")+" — "+(p.email||p.id))));sel2.value=v||""}
-$("addBtn").onclick=()=>{$("addForm").hidden=!$("addForm").hidden;fillOwners($("aOwn"),$("aOwn").value)};
+let addSet=new Set();function mountAdd(){$("aOwn").replaceChildren(multiSelect(addSet,async()=>true))}
+$("addBtn").onclick=()=>{$("addForm").hidden=!$("addForm").hidden;mountAdd()};
 $("addForm").addEventListener("submit",async e=>{e.preventDefault();const m=$("aMsg");m.className="mut";m.textContent="";
   const name=$("aName").value.trim(),pre=$("aPre").value.trim().replace(/\/+$/,""),sec=Math.min(180,Math.max(5,+$("aSec").value||29));
   if(!name||!pre){m.className="bad";m.textContent="Enter a villa name and the MQTT topic prefix.";return}
-  const {data,error,status}=await sb.from("devices").insert({villa_name:name,mqtt_topic_prefix:pre,owner_id:$("aOwn").value||null,travel_ms:sec*1000}).select("*").maybeSingle();
+  const {data,error,status}=await sb.from("devices").insert({villa_name:name,mqtt_topic_prefix:pre,owner_id:[...addSet][0]||null,travel_ms:sec*1000}).select("*").maybeSingle();
   if(error){m.className="bad";m.textContent=errText(error,status)+" (needs the admin INSERT policy on devices)";return}
-  if(data)devices.push(data);$("addForm").reset();$("addForm").hidden=true;renderGates();renderOverview();toast("Gate created","ok")});
+  if(data){devices.push(data);members[data.id]=new Set(addSet);
+    if(addSet.size){const r=await sb.from("device_members").insert([...addSet].map(uid=>({device_id:data.id,user_id:uid})));if(r.error)toast("Gate created, but the accounts were not saved: "+errText(r.error,r.status),"err")}}
+  addSet=new Set();$("addForm").reset();$("addForm").hidden=true;renderGates();renderOverview();toast("Gate created","ok")});
 /* ---------- orders ---------- */
 function digits(p){let n=String(p||"").replace(/\D/g,"");if(n.startsWith("00"))n=n.slice(2);else if(n.startsWith("0"))n="971"+n.slice(1);return n}
 function renderOrders(){const ol=$("ol");ol.innerHTML="";$("oc").textContent="("+orders.length+")";
@@ -264,7 +220,7 @@ function renderOrders(){const ol=$("ol");ol.innerHTML="";$("oc").textContent="("
     ol.appendChild(h("article",{class:"card oc"},h("div",{class:"oh"},h("b",{},label(o.user_id)),h("span",{class:"mut"},fmt(o.created_at))),
       h("div",{},o.package_name+(o.physical_buttons_addon?" + Wall-button control (75 AED)":"")),
       h("div",{class:"od"},h("div",{},h("span",{},"Phone: "),h("a",{class:"l",href:"tel:"+String(o.phone||"").replace(/[^+\d]/g,"")},o.phone)," · ",h("a",{class:"l",href:"https://wa.me/"+digits(o.phone),target:"_blank",rel:"noopener noreferrer"},"WhatsApp")),h("div",{},h("span",{},"Area: "),o.area),h("div",{},h("span",{},"Address: "),o.villa_address),h("div",{},h("span",{},"Map: "),map),o.notes?h("div",{},h("span",{},"Notes: "),o.notes):null),
-      seg,h("div",{class:"bar",style:"margin:10px 0 0"},h("button",{class:"btn sm",type:"button",onclick:()=>{setTab("gates");$("addForm").hidden=false;fillOwners($("aOwn"),o.user_id);$("aName").value=(profiles.find(p=>p.id===o.user_id)||{}).full_name||"";$("aName").focus()}},"Add gate for this customer"),tag)))})}
+      seg,h("div",{class:"bar",style:"margin:10px 0 0"},h("button",{class:"btn sm",type:"button",onclick:()=>{setTab("gates");$("addForm").hidden=false;addSet=new Set([o.user_id]);mountAdd();$("aName").value=(profiles.find(p=>p.id===o.user_id)||{}).full_name||"";$("aName").focus()}},"Add gate for this customer"),tag)))})}
 async function loadOrders(){const n=$("on");n.hidden=true;const {data,error,status}=await sb.from("orders").select("*").order("created_at",{ascending:false}).limit(200);
   if(error){n.textContent="Orders are not readable: "+errText(error,status);n.hidden=false;return}orders=data||[];renderOrders();renderOverview()}
 /* ---------- messages ---------- */
@@ -287,7 +243,7 @@ $("rm").onclick=loadMsgs;
 /* ---------- customers & events ---------- */
 function renderCustomers(){const q=$("cq").value.trim().toLowerCase(),tb=$("tp");tb.innerHTML="";$("pc").textContent="("+profiles.length+")";
   profiles.filter(p=>!q||[p.full_name,p.email,p.phone,p.area,p.villa_address].join(" ").toLowerCase().includes(q)).forEach(p=>tb.appendChild(h("tr",{},h("td",{},p.full_name||"—"),h("td",{},p.email||""),h("td",{},p.phone||"—"),h("td",{},[p.area,p.villa_address].filter(Boolean).join(" · ")||"—"),
-    h("td",{},/^https?:\/\//i.test(p.maps_link||"")?h("a",{class:"l",href:p.maps_link,target:"_blank",rel:"noopener noreferrer"},"Map"):"—"),h("td",{},p.role),h("td",{},fmt(p.created_at)))))}
+    h("td",{},/^https?:\/\//i.test(p.maps_link||"")?h("a",{class:"l",href:p.maps_link,target:"_blank",rel:"noopener noreferrer"},"Map"):"—"),h("td",{},p.role),h("td",{},fmt(p.created_at)),h("td",{},devices.filter(d=>members[d.id]&&members[d.id].has(p.id)).map(d=>d.villa_name||d.id).join(", ")||"—"))))}
 $("cq").addEventListener("input",renderCustomers);
 async function loadEvents(){const tb=$("te"),note=$("en");tb.innerHTML="";note.hidden=true;
   const {data,error,status}=await sb.from("gate_events").select("*").order("created_at",{ascending:false}).limit(25);
@@ -307,7 +263,10 @@ async function init(){
   if(me.role!=="admin"){$("dtext").textContent="You're signed in as "+(me.email||session.user.email)+" with role '"+me.role+"'. This console is for admins only.";$("denied").hidden=false;return}
   const [g,p]=await Promise.all([sb.from("devices").select("*").order("villa_name"),sb.from("profiles").select("*").order("created_at",{ascending:false})]);
   if(g.error)banner("Couldn't load gates: "+errText(g.error,g.status));if(p.error)banner("Couldn't load profiles: "+errText(p.error,p.status));
-  devices=g.data||[];profiles=p.data||[];$("main").hidden=false;
+  devices=g.data||[];profiles=p.data||[];
+  const mm=await sb.from("device_members").select("device_id, user_id").limit(5000);
+  if(mm.error)banner("Couldn't load the gate access list: "+errText(mm.error,mm.status)+" — run the SQL migration first.");
+  (mm.data||[]).forEach(r=>{(members[r.device_id]||(members[r.device_id]=new Set())).add(r.user_id)});$("main").hidden=false;
   renderGates();renderCustomers();renderOverview();setTab(location.hash.slice(1));
   loadOrders();loadMsgs();loadEvents();
   setInterval(()=>{if(!document.hidden){loadMsgs();refreshStates()}},12000)}
