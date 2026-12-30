@@ -107,7 +107,7 @@ async function route(u){
     p=r.data||{role:"customer"};
   }
   if(p.role==="admin"){location.href="../admin/";return}
-  const d=await sb.from("devices").select("id",{count:"exact",head:true}).eq("owner_id",u.id);
+  const d=await sb.from("devices").select("id",{count:"exact",head:true});
   if(d.error){banner(T("devErr")+": "+errText(d.error,d.status));showSigned(u);return}
   location.href=d.count>0?"../app/":"../";
 }
